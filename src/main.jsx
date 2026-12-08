@@ -4,7 +4,7 @@ import {
   Activity, ArrowDown, ArrowDownToLine, ArrowRight, ArrowUp, ArrowUpRight, AudioLines, BookOpen,
   Braces, CalendarDays, CarFront, Check, Code2, Copy, Database, Dumbbell, Files, Github,
   GraduationCap, Languages, Layers3, Mail, MapPin, Maximize2, Mic, Moon, Pause, Phone, Play,
-  Plug, Printer, ScanLine, Send, SlidersHorizontal, Sun, Terminal, Trophy, Video,
+  Plug, Printer, Route, ScanLine, Send, SlidersHorizontal, Sun, Terminal, Trophy, Video,
 } from 'lucide-react'
 import '@fontsource-variable/inter'
 import {
@@ -98,7 +98,7 @@ function Workflow() {
           ))}
         </ol>
       </div>
-      <div className="workflow-caption"><GraduationCap aria-hidden="true" /><span>МТУСИ · Информатика и вычислительная техника</span></div>
+      <div className="workflow-caption"><Route aria-hidden="true" /><span>От данных к приложению</span></div>
     </div>
   )
 }
