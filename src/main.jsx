@@ -3,14 +3,14 @@ import { createRoot } from 'react-dom/client'
 import {
   ArrowDown, ArrowDownToLine, ArrowRight, ArrowUp, ArrowUpRight, AudioLines, BookOpen,
   Braces, CalendarDays, CarFront, Check, Code2, Copy, Database, Dumbbell, Files, Github,
-  GraduationCap, Layers3, Mail, MapPin, Moon, Play, ScanLine, Sun, Terminal, Video,
+  GraduationCap, Layers3, Mail, MapPin, Moon, Play, ScanLine, Send, Sun, Terminal, Video,
 } from 'lucide-react'
 import '@fontsource-variable/inter'
 import {
   Badge, BentoCard, BentoGrid, Button, Dialog, DialogContent, DialogDescription,
   DialogTitle, DialogTrigger, Tabs, TabsContent, TabsList, TabsTrigger,
 } from './components/ui'
-import { article, email, filters, github, projects, results, skills } from './profile'
+import { article, email, filters, github, projects, results, skills, telegram } from './profile'
 import './style.css'
 
 const navigation = [
@@ -328,6 +328,9 @@ function Contact() {
           </Button>
           <Button asChild variant="outline">
             <ExternalLink href={github} aria-label="GitHub Ивана Сесицкого"><Github /> GitHub</ExternalLink>
+          </Button>
+          <Button asChild variant="outline">
+            <ExternalLink href={telegram} aria-label="Telegram: @analog_experiment"><Send /> @analog_experiment</ExternalLink>
           </Button>
           <span className={`copy-status ${copyStatus ? 'visible' : ''}`} role="status">{copyStatus}</span>
         </div>

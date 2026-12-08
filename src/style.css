@@ -289,29 +289,28 @@ h2 { font-size: clamp(2.1rem, 3.2vw, 3.05rem); line-height: 1.05; letter-spacing
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
 
-@page { size: A4; margin: 13mm; }
+@page { size: A4; margin: 12mm; }
 @media print {
   :root, :root[data-theme="dark"] { color: #1b232c; background: #fff; --ink: #1b232c; --muted: #424b52; --line: #c6cbd0; --accent-ink: #163b60; --surface: #fff; --page: #fff; --accent-tint: #fff; }
   body { min-width: 0; font-size: 10pt; }
   .wrap { width: 100%; }
-  .header, .workflow, .footer, .hero-actions, .tabs-list, .card-visual, .project-actions,
-  .skip-link, .copy-status, .contact-actions > :not(.email-button), .dialog, .dialog-overlay { display: none !important; }
+  .header, .workflow, .footer, .hero-actions, .tabs-list, .card-visual, .project-actions, .card-body .tags, .card-body .card-category,
+  .skip-link, .copy-status, .contact-actions button, .dialog, .dialog-overlay { display: none !important; }
   .hero { display: block; padding: 0 0 11px; }
   .hero h1 { font-size: 30pt; line-height: 1.05; margin-top: 7px; }
   .hero h1 span { display: inline; }
   .hero-intro { margin-top: 5px; font-size: 10pt; max-width: none; }
-  .section { padding-top: 15px; }
+  .section { padding-top: 12px; }
   .section-header { margin-bottom: 6px; }
   h2 { font-size: 17pt; }
   .projects-panel[data-filter="all"] { display: block !important; }
   .projects-panel:not([data-filter="all"]) { display: none !important; }
-  .bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 12px; }
+  .bento-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px 8px; }
   .projects-panel[data-filter] .bento-card { grid-column: auto; display: block; }
   .bento-card, .paper-card, .education-card, .contact-card, .skills-list { border-radius: 4px; break-inside: avoid; }
   .card-body, .project-phaos .card-body { padding: 7px 9px; }
-  .card-body h3, .project-phaos .card-body h3 { margin-top: 3px; font-size: 11pt; letter-spacing: 0; }
+  .card-body h3, .project-phaos .card-body h3 { margin-top: 0; font-size: 11pt; letter-spacing: 0; }
   .card-body p, .paper-authors, .education-card > p:not(.card-category), .languages p, .hackathons p { margin-top: 3px; font-size: 8.5pt; }
-  .card-body .tags { padding-top: 4px; }
   .badge, .skill-row .badge { padding: 1px 3px; font-size: 7pt; }
   .skills-list { margin-top: 6px; }
   .skill-row { display: grid; grid-template-columns: 155px 1fr; padding: 3px 6px; }
@@ -324,6 +323,7 @@ h2 { font-size: clamp(2.1rem, 3.2vw, 3.05rem); line-height: 1.05; letter-spacing
   .talks, .languages, .hackathons { padding-top: 5px; margin-top: 5px; }
   .contact-card { flex-direction: row; align-items: center; padding: 8px; }
   .contact-card h2 { font-size: 14pt; }
-  .contact-card .button { background: transparent; color: var(--ink); padding: 0; min-height: 0; font-size: 9pt; }
+  .contact-card .button { background: transparent; border: none; color: var(--ink); padding: 0; min-height: 0; font-size: 9pt; }
+  .contact-actions { gap: 14px; }
   .location { margin-top: 3px; }
 }

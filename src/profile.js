@@ -1,5 +1,6 @@
 export const email = 'iv.sesitsky@yandex.ru'
 export const github = 'https://github.com/kweharmony'
+export const telegram = 'https://t.me/analog_experiment'
 
 export const filters = [
   ['all', 'Все'],
