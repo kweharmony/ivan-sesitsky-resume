@@ -97,46 +97,73 @@ svg { flex: none; }
 .hero h1 span { display: block; }
 .hero-intro { max-width: 34ch; margin-top: 25px; color: var(--muted); font-size: clamp(1rem, 1.5vw, 1.15rem); line-height: 1.62; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 26px; }
-.workflow { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); animation: enter var(--duration-story) 80ms var(--ease-out) both; }
+.resume-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.workflow {
+  overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+  animation: enter var(--duration-story) 80ms var(--ease-out) both;
+}
 .workflow-plot { min-height: 284px; position: relative; isolation: isolate; overflow: hidden; background-color: var(--accent-tint); }
 .grid-paper { position: absolute; inset: 0; opacity: .23; color: var(--accent-ink); background: radial-gradient(currentColor .9px, transparent 1px) center / 19px 19px; mask-image: radial-gradient(ellipse, #000 25%, transparent 80%); }
-.workflow-node {
-  position: absolute; display: grid; place-items: center; align-content: center; gap: 9px;
-  min-width: 95px; min-height: 80px; padding: 12px; border: 1px solid #91b9de; border-radius: 10px;
-  color: var(--accent-ink); background: var(--surface); font-size: .72rem; font-weight: 680;
+.workflow-nodes {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  grid-template-areas: "data prepare model" "app api evaluate";
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  margin: 0; padding: 0; list-style: none;
 }
-.workflow-node svg { width: 23px; height: 23px; stroke-width: 1.6; }
-.node-data { top: 54%; left: 8%; transform: rotate(-7deg); }
-.node-model { top: 32%; left: 50%; transform: translateX(-50%) rotate(3deg); background: var(--accent); color: #fff; border-color: transparent; }
-[data-theme="dark"] .node-model { color: #102338; }
-.node-app { top: 17%; right: 8%; transform: rotate(7deg); }
-.workflow-line { position: absolute; z-index: -1; height: 2px; border-top: 2px dashed var(--accent); opacity: .68; transform-origin: left; }
-.line-left { top: 66%; left: 24%; width: 32%; transform: rotate(-24deg); }
-.line-right { top: 45%; left: 52%; width: 39%; transform: rotate(-17deg); }
+.workflow-node {
+  display: grid; place-items: center; align-content: center; gap: 8px;
+  width: min(108px, calc(100% - 10px)); min-height: 76px; padding: 8px 4px; border: 1px solid #91b9de; border-radius: 10px;
+  color: var(--accent-ink); background: var(--surface); font-size: .72rem; font-weight: 680;
+  outline: 2px solid transparent; outline-offset: 2px;
+}
+.workflow-node svg { width: 22px; height: 22px; stroke-width: 1.65; }
+.workflow-track {
+  position: absolute; top: 25%; width: 33.333%; height: 0;
+  border-top: 2px dashed color-mix(in srgb, var(--accent) 47%, transparent);
+}
+.track-data, .track-api { left: 16.666%; }
+.track-prepare, .track-evaluate { left: 50%; }
+.track-model, .track-app {
+  width: 0; height: 50%; border-top: 0;
+  border-left: 2px dashed color-mix(in srgb, var(--accent) 47%, transparent);
+  --end-x: 0%;
+}
+.track-model {
+  left: 83.333%;
+  --end-y: 100%;
+}
+.track-app { left: 16.666%; --start-y: 100%; }
+.track-evaluate, .track-api { top: 75%; --start-x: 100%; --end-x: 0%; }
 .workflow-caption { display: flex; align-items: center; gap: 10px; padding: 17px 19px; color: var(--muted); font-size: .79rem; font-weight: 520; line-height: 1.35; }
 .workflow-caption svg { width: 17px; height: 17px; color: var(--accent); }
 @keyframes enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
 @media (prefers-reduced-motion: no-preference) {
-  .workflow[data-visible="true"] .workflow-node { animation: node-enter var(--duration-story) var(--node-delay) both var(--ease-out); }
-  .node-data { --node-delay: 100ms; }
-  .node-model { --node-delay: 500ms; }
-  .node-app { --node-delay: 900ms; }
-  .workflow[data-visible="true"] .workflow-line {
-    animation: line-enter var(--duration-story) calc(var(--trace-delay) - var(--duration-fast)) both ease-out;
+  .workflow { --workflow-cycle: 7s; --workflow-step: 960ms; --workflow-play-state: paused; }
+  .workflow[data-visible="true"] { --workflow-play-state: running; }
+  .workflow-node {
+    animation: workflow-stage var(--workflow-cycle) calc(var(--step) * var(--workflow-step)) ease-in-out infinite;
+    animation-play-state: var(--workflow-play-state);
   }
-  .line-left { --trace-delay: 330ms; }
-  .line-right { --trace-delay: 730ms; }
-  .workflow[data-visible="true"] .workflow-line::after {
-    content: ""; position: absolute; top: -5px; left: 0; width: 8px; height: 8px; border-radius: 50%;
-    background: var(--accent); animation: trace var(--duration-story) var(--trace-delay) both ease-in-out;
+  .workflow-track::after {
+    content: ""; position: absolute; width: 8px; height: 8px; border-radius: 50%; opacity: 0;
+    background: var(--accent); translate: -50% -50%;
+    animation: workflow-signal var(--workflow-cycle) calc(var(--step) * var(--workflow-step) + 420ms) linear infinite;
+    animation-play-state: var(--workflow-play-state);
   }
-  @keyframes node-enter {
-    from { opacity: 0; translate: -10px 10px; scale: .93; }
-    to { opacity: 1; translate: 0; scale: 1; }
+  @keyframes workflow-stage {
+    0%, 18%, 100% { background-color: var(--surface); border-color: #91b9de; outline-color: transparent; translate: 0; }
+    5%, 11% {
+      background-color: color-mix(in srgb, var(--accent) 18%, var(--surface)); border-color: var(--accent);
+      outline-color: color-mix(in srgb, var(--accent) 26%, transparent); translate: 0 -4px;
+    }
   }
-  @keyframes line-enter { from { opacity: 0; clip-path: inset(-10px 100% -10px 0); } to { opacity: .68; clip-path: inset(-10px); } }
-  @keyframes trace { 0% { left: 0; opacity: 0; } 20%, 80% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+  @keyframes workflow-signal {
+    0% { left: var(--start-x, 0%); top: var(--start-y, 0%); opacity: 0; }
+    2%, 8% { opacity: 1; }
+    10%, 100% { left: var(--end-x, 100%); top: var(--end-y, 0%); opacity: 0; }
+  }
 }
 
 .section { padding-top: 68px; }
@@ -248,7 +275,7 @@ h2 { font-size: clamp(2.1rem, 3.2vw, 3.05rem); line-height: 1.05; letter-spacing
 .event-meta > span:last-child { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: .73rem; }
 .event-meta svg { width: 13px; height: 13px; color: var(--accent); }
 
-@media screen and (min-width: 691px) {
+@media screen and (min-width: 691px), print {
   .profile-layout > .section { display: flex; flex-direction: column; }
   .profile-meta, .skills-list { flex-grow: 1; }
   .skills-list { display: grid; }
@@ -307,10 +334,8 @@ h2 { font-size: clamp(2.1rem, 3.2vw, 3.05rem); line-height: 1.05; letter-spacing
   .hero { gap: 29px; padding-block: 64px 69px; }
   .hero h1 { font-size: clamp(3.65rem, 8vw, 5.1rem); }
   .workflow-plot { min-height: 233px; }
-  .workflow-node { min-width: 72px; min-height: 65px; padding: 8px; gap: 6px; }
+  .workflow-node { min-height: 64px; gap: 6px; font-size: .66rem; }
   .workflow-node svg { width: 18px; height: 18px; }
-  .node-data { left: 6%; }
-  .node-app { right: 6%; }
   .header nav { gap: 13px; }
   .section { padding-top: 55px; }
 }
@@ -328,11 +353,9 @@ h2 { font-size: clamp(2.1rem, 3.2vw, 3.05rem); line-height: 1.05; letter-spacing
   .hero h1 { font-size: clamp(3.55rem, 12vw, 5.2rem); margin-top: 15px; }
   .hero-intro { margin-top: 17px; }
   .hero-actions { margin-top: 19px; }
-  .workflow-plot { min-height: 158px; }
-  .workflow-node { min-height: 57px; }
+  .workflow-plot { min-height: 174px; }
+  .workflow-node { min-height: 59px; }
   .workflow-caption { padding: 12px 14px; font-size: .75rem; }
-  .line-left { transform: rotate(-15deg); }
-  .line-right { transform: rotate(-12deg); }
   .section { padding-top: 43px; }
   .section-header { display: grid; gap: 13px; margin-bottom: 15px; }
   .bento-grid { grid-template-columns: 1fr; gap: 12px; }

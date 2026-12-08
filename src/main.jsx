@@ -1,10 +1,10 @@
 import { StrictMode, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  ArrowDown, ArrowDownToLine, ArrowRight, ArrowUp, ArrowUpRight, AudioLines, BookOpen,
+  Activity, ArrowDown, ArrowDownToLine, ArrowRight, ArrowUp, ArrowUpRight, AudioLines, BookOpen,
   Braces, CalendarDays, CarFront, Check, Code2, Copy, Database, Dumbbell, Files, Github,
   GraduationCap, Languages, Layers3, Mail, MapPin, Maximize2, Mic, Moon, Pause, Phone, Play,
-  ScanLine, Send, Sun, Terminal, Trophy, Video,
+  Plug, Printer, ScanLine, Send, SlidersHorizontal, Sun, Terminal, Trophy, Video,
 } from 'lucide-react'
 import '@fontsource-variable/inter'
 import {
@@ -22,6 +22,15 @@ const icons = { phaos: CalendarDays, kitti: ScanLine, podkhod: Dumbbell, ladoga:
 const skillsIcons = [Database, Code2, Terminal]
 const formatScore = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 3, maximumFractionDigits: 3 })
 const asset = (name) => `${import.meta.env.BASE_URL}media/${name}`
+const resumePdf = `${import.meta.env.BASE_URL}ivan-sesitsky-resume.pdf`
+const workflowSteps = [
+  ['data', 'Данные', Database],
+  ['prepare', 'Подготовка', SlidersHorizontal],
+  ['model', 'Модель', Braces],
+  ['evaluate', 'Оценка', Activity],
+  ['api', 'API', Plug],
+  ['app', 'Приложение', Layers3],
+]
 
 function ExternalLink({ href, children, ...props }) {
   return <a href={href} target="_blank" rel="noopener noreferrer" {...props}>{children}</a>
@@ -72,16 +81,24 @@ function Header() {
 function Workflow() {
   const [ref, visible] = useInView()
   return (
-    <div className="workflow" ref={ref} data-visible={visible} aria-hidden="true">
+    <div className="workflow" ref={ref} data-visible={visible}>
       <div className="workflow-plot">
-        <div className="grid-paper" />
-        <div className="workflow-line line-left" />
-        <div className="workflow-line line-right" />
-        <div className="workflow-node node-data"><Database /><span>Данные</span></div>
-        <div className="workflow-node node-model"><Braces /><span>Модели</span></div>
-        <div className="workflow-node node-app"><Layers3 /><span>Приложения</span></div>
+        <div className="grid-paper" aria-hidden="true" />
+        <div aria-hidden="true">
+          {workflowSteps.map(([area], index) => (
+            <div key={area} className={`workflow-track track-${area}`} style={{ '--step': index }} />
+          ))}
+        </div>
+        <ol className="workflow-nodes" role="list" aria-label="Этапы работы с моделью">
+          {workflowSteps.map(([area, label, Icon], index) => (
+            <li key={area} className="workflow-node" style={{ gridArea: area, '--step': index }}>
+              <Icon aria-hidden="true" />
+              <span>{label}</span>
+            </li>
+          ))}
+        </ol>
       </div>
-      <div className="workflow-caption"><GraduationCap /><span>МТУСИ · Информатика и вычислительная техника</span></div>
+      <div className="workflow-caption"><GraduationCap aria-hidden="true" /><span>МТУСИ · Информатика и вычислительная техника</span></div>
     </div>
   )
 }
@@ -95,7 +112,12 @@ function Hero() {
         <p className="hero-intro">Разрабатываю веб-приложения и применяю машинное обучение в задачах компьютерного зрения и обработки речи.</p>
         <div className="hero-actions">
           <Button asChild><a href="#projects">Смотреть проекты <ArrowDown /></a></Button>
-          <Button variant="outline" onClick={() => window.print()}><ArrowDownToLine /> Печать / PDF</Button>
+          <div className="resume-actions">
+            <Button variant="outline" asChild>
+              <a href={resumePdf} download="ivan-sesitsky-resume.pdf"><ArrowDownToLine /> Скачать PDF</a>
+            </Button>
+            <Button variant="outline" onClick={() => window.print()}><Printer /> Печать</Button>
+          </div>
         </div>
       </div>
       <Workflow />
