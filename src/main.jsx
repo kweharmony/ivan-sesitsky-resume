@@ -224,16 +224,53 @@ function FilmPreview({ project, dialogOpen, onOpenChange }) {
   )
 }
 
+function GifPreview({ animation, name }) {
+  const [ref, visible] = useInView()
+  const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+
+  useEffect(() => {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const updatePlayback = event => setPaused(event.matches)
+    motion.addEventListener('change', updatePlayback)
+    return () => motion.removeEventListener('change', updatePlayback)
+  }, [])
+
+  return (
+    <div className="film-preview gif-preview" ref={ref}>
+      <img
+        src={asset(visible && !paused ? animation.file : animation.poster)}
+        alt={`Анимированный логотип «${name}»`}
+        width="1080"
+        height="1080"
+        loading="lazy"
+      />
+      <button
+        type="button"
+        className="film-control film-toggle"
+        aria-label={`${paused ? 'Воспроизвести' : 'Приостановить'} GIF — ${name}`}
+        onClick={() => setPaused(!paused)}
+      >
+        {paused ? <Play /> : <Pause />}
+      </button>
+      <ExternalLink href={asset(animation.file)} className="film-control film-expand" aria-label={`Открыть GIF — ${name}`}>
+        <Maximize2 />
+      </ExternalLink>
+    </div>
+  )
+}
+
 function ProjectCard({ project }) {
-  const { id, name, description, category, tags, url, status, film } = project
+  const { id, name, description, category, tags, url, status, film, animation } = project
   const [dialogOpen, setDialogOpen] = useState(false)
-  const featured = film || id === 'kitti' || id === 'podkhod'
+  const featured = film || animation || id === 'kitti' || id === 'podkhod'
   const action = film ? 'Смотреть видео' : id === 'kitti' ? 'Сравнить модели' : 'Подробнее'
   let background
   if (film) {
     background = (
       <FilmPreview project={project} dialogOpen={dialogOpen} onOpenChange={setDialogOpen} />
     )
+  } else if (animation) {
+    background = <GifPreview animation={animation} name={name} />
   } else if (id === 'kitti') {
     background = (
       <div className="kit-cover">
@@ -315,15 +352,17 @@ function About() {
   return (
     <section id="about" className="section" aria-labelledby="about-heading">
       <h2 id="about-heading">Обо мне</h2>
-      <div className="education-card">
+      <div className="about-card">
         <h3 className="about-name">Сесицкий Иван Дмитриевич</h3>
         <p className="about-person"><MapPin /> Наро-Фоминск <span>· 19 лет</span></p>
-        <p className="card-category"><GraduationCap /> Образование · Бакалавриат, 2024–2028</p>
-        <h3>МТУСИ</h3>
+      </div>
+      <article id="education" className="profile-detail education-card" aria-labelledby="education-heading">
+        <h3 id="education-heading"><span className="section-icon" aria-hidden="true"><GraduationCap /></span>Образование</h3>
+        <p className="education-school"><strong>МТУСИ</strong><Badge>Бакалавриат · 2024–2028</Badge></p>
         <p>Московский технический университет связи и информатики</p>
         <p>09.03.01 «Информатика и вычислительная техника»</p>
         <p className="gpa"><strong>4,8 <small>/ 5</small></strong> средний балл</p>
-      </div>
+      </article>
       <div className="profile-meta">
         <div className="profile-detail">
           <h3><span className="section-icon" aria-hidden="true"><Languages /></span>Языки</h3>

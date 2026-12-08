@@ -44,6 +44,7 @@ export const projects = [
     description: 'Приложение считывает данные с ЭБУ автомобилей Lada по Bluetooth и помогает с диагностикой.',
     tags: ['Bluetooth', 'ЭБУ', 'ИИ'],
     url: 'https://ladoga72.ru/#demo', link: 'Сайт проекта', status: 'В разработке, близко к релизу',
+    animation: { file: 'ladoga-demo.gif', poster: 'ladoga-poster.webp' },
     details: 'Модели ИИ анализируют показатели ЭБУ и дают рекомендации и предупреждения. Отдельный модуль с ИИ упрощает перепрошивку. Код в приватном репозитории.',
   },
   {
