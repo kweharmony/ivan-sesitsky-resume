@@ -3,7 +3,8 @@ import { createRoot } from 'react-dom/client'
 import {
   ArrowDown, ArrowDownToLine, ArrowRight, ArrowUp, ArrowUpRight, AudioLines, BookOpen,
   Braces, CalendarDays, CarFront, Check, Code2, Copy, Database, Dumbbell, Files, Github,
-  GraduationCap, Layers3, Mail, MapPin, Maximize2, Moon, Pause, Phone, Play, ScanLine, Send, Sun, Terminal, Video,
+  GraduationCap, Languages, Layers3, Mail, MapPin, Maximize2, Mic, Moon, Pause, Phone, Play,
+  ScanLine, Send, Sun, Terminal, Trophy, Video,
 } from 'lucide-react'
 import '@fontsource-variable/inter'
 import {
@@ -324,13 +325,21 @@ function About() {
         <p className="gpa"><strong>4,8 <small>/ 5</small></strong> средний балл</p>
       </div>
       <div className="profile-meta">
-        <div className="languages">
-          <h3>Языки</h3>
-          <p>Русский · родной<br />Английский · B1</p>
+        <div className="profile-detail">
+          <h3><span className="section-icon" aria-hidden="true"><Languages /></span>Языки</h3>
+          <dl className="language-levels">
+            <div><dt>Русский</dt><dd><Badge>Родной</Badge></dd></div>
+            <div><dt>Английский</dt><dd><Badge>B1</Badge></dd></div>
+          </dl>
         </div>
-        <div className="hackathons">
-          <h3>Хакатоны</h3>
-          <p>Хакатон Островка, трек «О!дин запрос» · участник · 23–30 октября 2026</p>
+        <div className="profile-detail">
+          <h3><span className="section-icon" aria-hidden="true"><Trophy /></span>Хакатоны</h3>
+          <p className="event-name">Хакатон Островка</p>
+          <p className="event-track">Трек «О!дин запрос»</p>
+          <div className="event-meta">
+            <Badge>Участник</Badge>
+            <span><CalendarDays aria-hidden="true" /> 23–30 октября 2026</span>
+          </div>
         </div>
       </div>
     </section>
@@ -345,19 +354,18 @@ function Research() {
         <article className="paper-card">
           <p className="card-category"><BookOpen /> Статья · REDS, № 2, 2026</p>
           <h3>{article.title}</h3>
-          <p className="paper-authors">И. И. Ковтун, И. Д. Сесицкий, Д. С. Титов</p>
+          <p className="paper-meta">И. И. Ковтун, И. Д. Сесицкий, Д. С. Титов</p>
           <div className="paper-links">
             <ExternalLink href={article.elibrary}>Статья в eLIBRARY <ArrowUpRight /></ExternalLink>
             <ExternalLink href={article.author}>Профиль автора <ArrowUpRight /></ExternalLink>
             <ExternalLink href={article.journal}>Выпуск журнала <ArrowUpRight /></ExternalLink>
           </div>
         </article>
-        <div className="talks">
-          <h3>Доклад</h3>
-          <ul>
-            <li>«Применение сложных SQL-запросов при проектировании автоматизированной системы продаж авиабилетов» — конференция «Информационные технологии и автоматизация процессов в системах связи».</li>
-          </ul>
-        </div>
+        <article className="paper-card">
+          <p className="card-category"><Mic aria-hidden="true" /> Доклад</p>
+          <h3>Применение сложных SQL-запросов при проектировании автоматизированной системы продаж авиабилетов</h3>
+          <p className="paper-meta">Конференция «Информационные технологии и автоматизация процессов в системах связи»</p>
+        </article>
       </div>
     </section>
   )
