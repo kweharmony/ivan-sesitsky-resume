@@ -1,0 +1,360 @@
+import { StrictMode, useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import {
+  ArrowDown, ArrowDownToLine, ArrowRight, ArrowUp, ArrowUpRight, AudioLines, BookOpen,
+  Braces, CalendarDays, CarFront, Check, Code2, Copy, Database, Dumbbell, Files, Github,
+  GraduationCap, Layers3, Mail, MapPin, Moon, Play, ScanLine, Sun, Terminal, Video,
+} from 'lucide-react'
+import '@fontsource-variable/inter'
+import {
+  Badge, BentoCard, BentoGrid, Button, Dialog, DialogContent, DialogDescription,
+  DialogTitle, DialogTrigger, Tabs, TabsContent, TabsList, TabsTrigger,
+} from './components/ui'
+import { article, email, filters, github, projects, results, skills } from './profile'
+import './style.css'
+
+const navigation = [
+  ['projects', 'Проекты'], ['skills', 'Навыки'], ['research', 'Публикации'], ['contact', 'Контакты'],
+]
+const icons = { phaos: CalendarDays, kitti: ScanLine, podkhod: Dumbbell, ladoga: CarFront, mindesync: AudioLines, mestia: Video, salpa: Files }
+const skillsIcons = [Database, Code2, Terminal]
+const formatScore = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 3, maximumFractionDigits: 3 })
+const asset = (name) => `${import.meta.env.BASE_URL}media/${name}`
+
+function ExternalLink({ href, children, ...props }) {
+  return <a href={href} target="_blank" rel="noopener noreferrer" {...props}>{children}</a>
+}
+
+function Header() {
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('resume-theme') === 'dark' ? 'dark' : 'light'
+    } catch {
+      return 'light'
+    }
+  })
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try {
+      localStorage.setItem('resume-theme', theme)
+    } catch {
+      // A blocked storage provider still allows switching for this visit.
+    }
+  }, [theme])
+
+  const dark = theme === 'dark'
+  return (
+    <header className="header">
+      <div className="wrap header-inner">
+        <a className="brand" href="#top"><span className="monogram" aria-hidden="true">ИС</span> Иван Сесицкий</a>
+        <nav aria-label="Основная навигация">
+          {navigation.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+        </nav>
+        <div className="header-actions">
+          <Button variant="ghost" className="icon-button" asChild>
+            <ExternalLink href={github} aria-label="Профиль на GitHub"><Github /></ExternalLink>
+          </Button>
+          <Button
+            variant="ghost" className="icon-button" aria-label="Тёмная тема" aria-pressed={dark}
+            onClick={() => setTheme(dark ? 'light' : 'dark')}
+          >
+            {dark ? <Sun /> : <Moon />}
+          </Button>
+        </div>
+      </div>
+    </header>
+  )
+}
+
+function Workflow() {
+  return (
+    <div className="workflow" aria-hidden="true">
+      <div className="workflow-plot">
+        <div className="grid-paper" />
+        <div className="workflow-line line-left" />
+        <div className="workflow-line line-right" />
+        <div className="workflow-node node-data"><Database /><span>Данные</span></div>
+        <div className="workflow-node node-model"><Braces /><span>Модели</span></div>
+        <div className="workflow-node node-app"><Layers3 /><span>Приложения</span></div>
+      </div>
+      <div className="workflow-caption"><GraduationCap /><span>МТУСИ · Информатика и вычислительная техника</span></div>
+    </div>
+  )
+}
+
+function Hero() {
+  return (
+    <section className="wrap hero" aria-labelledby="name">
+      <div className="hero-content">
+        <p className="hero-role"><span aria-hidden="true" /> Python · Машинное обучение · Full-stack</p>
+        <h1 id="name">Иван <span>Сесицкий</span></h1>
+        <p className="hero-intro">Разрабатываю веб-приложения и применяю машинное обучение в задачах компьютерного зрения и обработки речи.</p>
+        <div className="hero-actions">
+          <Button asChild><a href="#projects">Смотреть проекты <ArrowDown /></a></Button>
+          <Button variant="outline" onClick={() => window.print()}><ArrowDownToLine /> Печать / PDF</Button>
+        </div>
+      </div>
+      <Workflow />
+    </section>
+  )
+}
+
+function KitChart({ metric, preview = false }) {
+  const title = metric === 'map50' ? 'mAP@0.50' : 'mAP@0.50–0.95'
+  return (
+    <ul className={preview ? 'chart chart-preview' : 'chart'} aria-label={title}>
+      {results.slice(0, preview ? 4 : results.length).map((row) => (
+        <li key={row.model}>
+          <span>{row.model}</span>
+          <span className="chart-track" aria-hidden="true">
+            <span className="chart-fill" style={{ '--bar': `${row[metric] * 100}%` }} />
+          </span>
+          <strong>{formatScore.format(row[metric])}</strong>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function ProjectDialog({ project, children }) {
+  const isFilm = project.id === 'phaos'
+  return (
+    <Dialog>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent className={isFilm ? 'film-dialog' : ''}>
+        <DialogTitle>{isFilm ? 'Промо-видео Phaos' : project.name}</DialogTitle>
+        <DialogDescription>{project.details || project.description}</DialogDescription>
+        {isFilm && (
+          <video controls playsInline preload="metadata" poster={asset('phaos-poster.webp')} aria-label="Промо-видео Phaos">
+            <source src={asset('phaos-promo.mp4')} type="video/mp4" />
+            <a href={asset('phaos-promo.mp4')}>Открыть видео</a>
+          </video>
+        )}
+        {project.id === 'kitti' && (
+          <Tabs defaultValue="map50" className="result-tabs">
+            <TabsList aria-label="Метрика сравнения">
+              <TabsTrigger value="map50">mAP@0.50</TabsTrigger>
+              <TabsTrigger value="map5095">mAP@0.50–0.95</TabsTrigger>
+            </TabsList>
+            {['map50', 'map5095'].map((metric) => (
+              <TabsContent key={metric} value={metric}>
+                <KitChart metric={metric} />
+              </TabsContent>
+            ))}
+          </Tabs>
+        )}
+        <div className="dialog-links">
+          <Button variant="outline" asChild>
+            <ExternalLink href={project.url}>{project.link}<ArrowUpRight /></ExternalLink>
+          </Button>
+          {project.releases && (
+            <Button variant="outline" asChild>
+              <ExternalLink href={project.releases}>Скачать Mestia <ArrowUpRight /></ExternalLink>
+            </Button>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function ProjectCard({ project }) {
+  const { id, name, description, category, tags, url, status } = project
+  const featured = ['phaos', 'kitti', 'podkhod'].includes(id)
+  const action = id === 'phaos' ? 'Смотреть видео' : id === 'kitti' ? 'Сравнить модели' : 'Подробнее'
+  let background
+  if (id === 'phaos') {
+    background = (
+      <ProjectDialog project={project}>
+        <button type="button" className="film-cover" aria-label="Открыть промо-видео Phaos">
+          <img src={asset('phaos-poster.webp')} alt="" width="1056" height="594" loading="lazy" />
+          <span className="play"><Play fill="currentColor" /></span>
+          <span className="duration">1:13</span>
+        </button>
+      </ProjectDialog>
+    )
+  } else if (id === 'kitti') {
+    background = (
+      <div className="kit-cover">
+        <div className="kit-label"><ScanLine /> <span>Результаты на тестовой выборке</span><b>mAP@0.50</b></div>
+        <KitChart metric="map50" preview />
+      </div>
+    )
+  } else if (id === 'podkhod') {
+    background = (
+      <div className="pod-cover">
+        <img src={asset('podkhod.webp')} alt="Дашборд приложения «Подход» со статистикой тренировок" loading="lazy" />
+      </div>
+    )
+  }
+  return (
+    <BentoCard name={name} description={description} background={background} icon={icons[id]}
+      category={category} className={`project-${id} ${featured ? 'featured' : 'compact'}`}>
+      {status && <p className="project-status">{status}</p>}
+      <div className="tags">{tags.map(tag => <Badge key={tag}>{tag}</Badge>)}</div>
+      <div className="project-actions">
+        <ProjectDialog project={project}>
+          <Button variant="ghost" aria-label={`${action} — ${name}`}>{action}{id === 'phaos' ? <Play /> : <ArrowRight />}</Button>
+        </ProjectDialog>
+        <Button asChild variant="ghost" className="icon-button">
+          <ExternalLink href={url} aria-label={`${project.link} — ${name}`}>
+            {project.link === 'Код на GitHub' ? <Github /> : <ArrowUpRight />}
+          </ExternalLink>
+        </Button>
+      </div>
+    </BentoCard>
+  )
+}
+
+function Projects() {
+  return (
+    <section id="projects" className="wrap section projects" aria-labelledby="projects-heading">
+      <Tabs defaultValue="all" className="projects-tabs">
+        <div className="section-header">
+          <h2 id="projects-heading">Проекты</h2>
+          <TabsList aria-label="Фильтр проектов">
+            {filters.map(([id, label]) => <TabsTrigger key={id} value={id}>{label}</TabsTrigger>)}
+          </TabsList>
+        </div>
+        {filters.map(([id]) => (
+          <TabsContent key={id} value={id} forceMount className="projects-panel" data-filter={id}>
+            <BentoGrid>
+              {projects.filter(project => id === 'all' || project.filters.includes(id))
+                .map(project => <ProjectCard key={project.id} project={project} />)}
+            </BentoGrid>
+          </TabsContent>
+        ))}
+      </Tabs>
+    </section>
+  )
+}
+
+function Skills() {
+  return (
+    <section id="skills" className="wrap section" aria-labelledby="skills-heading">
+      <h2 id="skills-heading">Навыки</h2>
+      <div className="skills-list">
+        {skills.map(({ title, items }, index) => {
+          const Icon = skillsIcons[index]
+          return (
+            <div className="skill-row" key={title}>
+              <h3><span className="section-icon"><Icon /></span>{title}</h3>
+              <ul className="tags">
+                {items.map(item => <li key={item}><Badge>{item}</Badge></li>)}
+              </ul>
+            </div>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
+function Background() {
+  return (
+    <div className="wrap background-layout">
+      <section id="research" className="section research" aria-labelledby="research-heading">
+        <h2 id="research-heading">Публикации и доклады</h2>
+        <article className="paper-card">
+          <p className="card-category"><BookOpen /> Статья · REDS, № 2, 2026</p>
+          <h3>{article.title}</h3>
+          <p className="paper-authors">И. И. Ковтун, И. Д. Сесицкий, Д. С. Титов</p>
+          <div className="paper-links">
+            <ExternalLink href={article.elibrary}>Статья в eLIBRARY <ArrowUpRight /></ExternalLink>
+            <ExternalLink href={article.author}>Профиль автора <ArrowUpRight /></ExternalLink>
+            <ExternalLink href={article.journal}>Выпуск журнала <ArrowUpRight /></ExternalLink>
+          </div>
+        </article>
+        <div className="talks">
+          <h3>Доклады</h3>
+          <ul>
+            <li>«Технологии информационного общества» — функционально-реляционное проектирование системы продажи авиабилетов.</li>
+            <li>«Применение сложных SQL-запросов при проектировании автоматизированной системы продаж авиабилетов» — конференция «Информационные технологии и автоматизация процессов в системах связи».</li>
+          </ul>
+        </div>
+      </section>
+      <section className="section education" aria-labelledby="education-heading">
+        <h2 id="education-heading">Образование</h2>
+        <div className="education-card">
+          <p className="card-category"><GraduationCap /> 2024–2028 · Бакалавриат</p>
+          <h3>МТУСИ</h3>
+          <p>Московский технический университет связи и информатики</p>
+          <p>09.03.01 «Информатика и вычислительная техника»</p>
+          <p className="gpa"><strong>4,8 <small>/ 5</small></strong> средний балл</p>
+        </div>
+        <div className="languages">
+          <h3>Языки</h3>
+          <p>Русский · родной<br />Английский · B1</p>
+        </div>
+        <div className="hackathons">
+          <h3>Хакатоны</h3>
+          <p>Хакатон Островка, трек «О!дин запрос» · участник · 23–30 октября 2026</p>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function Contact() {
+  const [copyStatus, setCopyStatus] = useState('')
+
+  useEffect(() => {
+    if (!copyStatus) return
+    const timer = window.setTimeout(() => setCopyStatus(''), 2400)
+    return () => window.clearTimeout(timer)
+  }, [copyStatus])
+
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(email)
+      setCopyStatus('Почта скопирована')
+    } catch {
+      setCopyStatus('Скопируйте адрес вручную')
+    }
+  }
+
+  return (
+    <section id="contact" className="wrap section" aria-labelledby="contact-heading">
+      <div className="contact-card">
+        <div>
+          <h2 id="contact-heading">Контакты</h2>
+          <p className="location"><MapPin /> Наро-Фоминск</p>
+        </div>
+        <div className="contact-actions">
+          <Button asChild className="email-button"><a href={`mailto:${email}`}><Mail />{email}</a></Button>
+          <Button variant="outline" className="icon-button" onClick={copyEmail} aria-label="Скопировать почту">
+            {copyStatus === 'Почта скопирована' ? <Check /> : <Copy />}
+          </Button>
+          <Button asChild variant="outline">
+            <ExternalLink href={github} aria-label="GitHub Ивана Сесицкого"><Github /> GitHub</ExternalLink>
+          </Button>
+          <span className={`copy-status ${copyStatus ? 'visible' : ''}`} role="status">{copyStatus}</span>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function App() {
+  return (
+    <>
+      <a className="skip-link" href="#main">К содержанию</a>
+      <div id="top" />
+      <Header />
+      <main id="main">
+        <Hero />
+        <Projects />
+        <Skills />
+        <Background />
+        <Contact />
+      </main>
+      <footer className="wrap footer">
+        <span>Иван Дмитриевич Сесицкий</span>
+        <a href="#top">Наверх <ArrowUp /></a>
+      </footer>
+    </>
+  )
+}
+
+createRoot(document.getElementById('root')).render(<StrictMode><App /></StrictMode>)

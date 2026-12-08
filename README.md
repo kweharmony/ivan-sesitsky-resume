@@ -1,0 +1,18 @@
+# Иван Сесицкий — резюме
+
+[Открыть резюме](https://kweharmony.github.io/ivan-sesitsky-resume/)
+
+Резюме на русском языке с портфолио, навыками, образованием и научной работой. У проектов есть фильтры, у KITTI — сравнение моделей по двум метрикам, у Phaos — встроенное промо-видео. Кнопка «Печать / PDF» открывает версию для печати со всеми проектами.
+
+## Локальный запуск
+
+```sh
+npm ci
+npm run dev
+```
+
+Содержимое проектов и список навыков находятся в `src/profile.js`. Команда `npm run build` собирает сайт в `dist`. GitHub Actions публикует эту папку после изменений в `main`.
+
+## Компоненты
+
+Интерфейс использует адаптированные компоненты [shadcn/ui](https://ui.shadcn.com/docs/components), сетку [Bento Grid от Magic UI](https://magicui.design/docs/components/bento-grid), примитивы [Radix UI](https://www.radix-ui.com/), иконки [Lucide](https://lucide.dev/) и шрифт [Inter](https://rsms.me/inter/). Условия использования компонентов приведены в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
