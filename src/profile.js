@@ -1,4 +1,5 @@
 export const email = 'iv.sesitsky@yandex.ru'
+export const phone = { number: '+79672911611', label: '+7 967 291-16-11' }
 export const github = 'https://github.com/kweharmony'
 export const telegram = 'https://t.me/analog_experiment'
 
@@ -14,6 +15,7 @@ export const projects = [
     description: 'Календарь заданий, очереди на сдачу лабораторных и ИИ-помощник для студенческих групп.',
     tags: ['React', 'TypeScript', 'PWA'],
     url: 'https://phaos.ru/pricing/', link: 'Сайт проекта',
+    film: { file: 'phaos-promo.mp4', poster: 'phaos-poster.webp', duration: '1:13' },
   },
   {
     id: 'kitti', name: 'KITTI Object Detection', category: 'Компьютерное зрение', filters: ['ml'],
@@ -29,6 +31,15 @@ export const projects = [
     details: 'Тренировки, подходы, справочник упражнений и замеры сохраняются в PostgreSQL. Помощник даёт советы на основе данных пользователя.',
   },
   {
+    id: 'mestia', name: 'Mestia', category: 'Десктоп и Android', filters: ['web'],
+    description: 'Загрузчик видео и аудио с медиатекой, плеером и локальной транскрибацией на ПК.',
+    tags: ['Tauri', 'Rust', 'yt-dlp'],
+    url: github + '/Mestia', link: 'Код на GitHub',
+    releases: github + '/Mestia/releases/latest',
+    film: { file: 'mestia-promo.mp4', poster: 'mestia-poster.webp', duration: '0:35' },
+    details: 'Доступны сборки для Windows, Android, Linux и macOS. Для распознавания речи используется Whisper.',
+  },
+  {
     id: 'ladoga', name: 'ПДК Ладога 7.2', category: 'Автодиагностика', filters: ['ml', 'web'],
     description: 'Приложение считывает данные с ЭБУ автомобилей Lada по Bluetooth и помогает с диагностикой.',
     tags: ['Bluetooth', 'ЭБУ', 'ИИ'],
@@ -41,14 +52,6 @@ export const projects = [
     tags: ['Whisper', 'React', 'FastAPI'],
     url: github + '/student-ai-assistant', link: 'Код на GitHub',
     details: 'Whisper работает на отдельном GPU-воркере. Генерация разбита по темам, а совместные доски обновляются через WebSocket и Redis.',
-  },
-  {
-    id: 'mestia', name: 'Mestia', category: 'Десктоп и Android', filters: ['web'],
-    description: 'Загрузчик видео и аудио с медиатекой, плеером и локальной транскрибацией на ПК.',
-    tags: ['Tauri', 'Rust', 'yt-dlp'],
-    url: github + '/Mestia', link: 'Код на GitHub',
-    releases: github + '/Mestia/releases/latest',
-    details: 'Доступны сборки для Windows, Android, Linux и macOS. Для распознавания речи используется Whisper.',
   },
   {
     id: 'salpa', name: 'Salpa', category: 'Веб-приложение', filters: ['web'],
@@ -69,9 +72,9 @@ export const results = [
 ]
 
 export const skills = [
-  { title: 'ML и анализ данных', items: ['Python', 'pandas', 'scikit-learn (sklearn)', 'CatBoost', 'PyTorch', 'NumPy', 'Matplotlib'] },
+  { title: 'ML и анализ данных', items: ['Python', 'pandas', 'scikit-learn (sklearn)', 'CatBoost'] },
   { title: 'Веб и базы данных', items: ['FastAPI', 'React', 'JavaScript', 'TypeScript', 'SQL', 'PostgreSQL', 'MongoDB'] },
-  { title: 'Инструменты', items: ['Docker', 'Git', 'CI/CD', 'Linux', 'Windows', 'Java', 'Excel'] },
+  { title: 'Инструменты', items: ['Docker', 'Git', 'CI/CD', 'Linux', 'Windows', 'Java', 'Excel', 'Интеграция LLM API в приложения'] },
 ]
 
 export const article = {

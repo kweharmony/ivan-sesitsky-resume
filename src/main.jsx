@@ -1,20 +1,21 @@
-import { StrictMode, useEffect, useState } from 'react'
+import { StrictMode, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowDown, ArrowDownToLine, ArrowRight, ArrowUp, ArrowUpRight, AudioLines, BookOpen,
   Braces, CalendarDays, CarFront, Check, Code2, Copy, Database, Dumbbell, Files, Github,
-  GraduationCap, Layers3, Mail, MapPin, Moon, Play, ScanLine, Send, Sun, Terminal, Video,
+  GraduationCap, Layers3, Mail, MapPin, Maximize2, Moon, Pause, Phone, Play, ScanLine, Send, Sun, Terminal, Video,
 } from 'lucide-react'
 import '@fontsource-variable/inter'
 import {
   Badge, BentoCard, BentoGrid, Button, Dialog, DialogContent, DialogDescription,
   DialogTitle, DialogTrigger, Tabs, TabsContent, TabsList, TabsTrigger,
 } from './components/ui'
-import { article, email, filters, github, projects, results, skills, telegram } from './profile'
+import { article, email, filters, github, phone, projects, results, skills, telegram } from './profile'
+import { useInView } from './use-in-view'
 import './style.css'
 
 const navigation = [
-  ['projects', 'Проекты'], ['skills', 'Навыки'], ['research', 'Публикации'], ['contact', 'Контакты'],
+  ['about', 'Обо мне'], ['skills', 'Навыки'], ['projects', 'Проекты'], ['research', 'Публикации'], ['contact', 'Контакты'],
 ]
 const icons = { phaos: CalendarDays, kitti: ScanLine, podkhod: Dumbbell, ladoga: CarFront, mindesync: AudioLines, mestia: Video, salpa: Files }
 const skillsIcons = [Database, Code2, Terminal]
@@ -68,8 +69,9 @@ function Header() {
 }
 
 function Workflow() {
+  const [ref, visible] = useInView()
   return (
-    <div className="workflow" aria-hidden="true">
+    <div className="workflow" ref={ref} data-visible={visible} aria-hidden="true">
       <div className="workflow-plot">
         <div className="grid-paper" />
         <div className="workflow-line line-left" />
@@ -117,18 +119,18 @@ function KitChart({ metric, preview = false }) {
   )
 }
 
-function ProjectDialog({ project, children }) {
-  const isFilm = project.id === 'phaos'
+function ProjectDialog({ project, onOpenChange, children }) {
+  const { film, name } = project
   return (
-    <Dialog>
+    <Dialog onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className={isFilm ? 'film-dialog' : ''}>
-        <DialogTitle>{isFilm ? 'Промо-видео Phaos' : project.name}</DialogTitle>
+      <DialogContent className={film ? 'film-dialog' : ''}>
+        <DialogTitle>{film ? `Промо-видео ${name}` : name}</DialogTitle>
         <DialogDescription>{project.details || project.description}</DialogDescription>
-        {isFilm && (
-          <video controls playsInline preload="metadata" poster={asset('phaos-poster.webp')} aria-label="Промо-видео Phaos">
-            <source src={asset('phaos-promo.mp4')} type="video/mp4" />
-            <a href={asset('phaos-promo.mp4')}>Открыть видео</a>
+        {film && (
+          <video controls autoPlay muted playsInline poster={asset(film.poster)} aria-label={`Промо-видео ${name}`}>
+            <source src={asset(film.file)} type="video/mp4" />
+            <a href={asset(film.file)}>Открыть видео</a>
           </video>
         )}
         {project.id === 'kitti' && (
@@ -159,20 +161,77 @@ function ProjectDialog({ project, children }) {
   )
 }
 
-function ProjectCard({ project }) {
-  const { id, name, description, category, tags, url, status } = project
-  const featured = ['phaos', 'kitti', 'podkhod'].includes(id)
-  const action = id === 'phaos' ? 'Смотреть видео' : id === 'kitti' ? 'Сравнить модели' : 'Подробнее'
-  let background
-  if (id === 'phaos') {
-    background = (
-      <ProjectDialog project={project}>
-        <button type="button" className="film-cover" aria-label="Открыть промо-видео Phaos">
-          <img src={asset('phaos-poster.webp')} alt="" width="1056" height="594" loading="lazy" />
-          <span className="play"><Play fill="currentColor" /></span>
-          <span className="duration">1:13</span>
+function FilmPreview({ project, dialogOpen, onOpenChange }) {
+  const { film, name } = project
+  const [previewRef, visible] = useInView()
+  const videoRef = useRef(null)
+  const [preference, setPreference] = useState('auto')
+  const [playing, setPlaying] = useState(false)
+
+  useEffect(() => {
+    const video = videoRef.current
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+    function syncPlayback() {
+      const requested = preference === 'play' || (preference === 'auto' && !motion.matches)
+      if (visible && requested && !document.hidden && !dialogOpen) {
+        video.muted = true
+        video.play().catch(() => {})
+      } else {
+        video.pause()
+      }
+    }
+
+    syncPlayback()
+    motion.addEventListener('change', syncPlayback)
+    document.addEventListener('visibilitychange', syncPlayback)
+    return () => {
+      motion.removeEventListener('change', syncPlayback)
+      document.removeEventListener('visibilitychange', syncPlayback)
+    }
+  }, [visible, preference, dialogOpen])
+
+  return (
+    <div className="film-preview" ref={previewRef}>
+      <video
+        ref={videoRef}
+        src={asset(film.file)}
+        poster={asset(film.poster)}
+        preload="none"
+        muted
+        loop
+        playsInline
+        aria-hidden="true"
+        onPlaying={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+      />
+      <button
+        type="button"
+        className="film-control film-toggle"
+        aria-label={`${playing ? 'Приостановить' : 'Воспроизвести'} превью ${name}`}
+        onClick={() => setPreference(playing ? 'pause' : 'play')}
+      >
+        {playing ? <Pause /> : <Play />}
+      </button>
+      <ProjectDialog project={project} onOpenChange={onOpenChange}>
+        <button type="button" className="film-control film-expand" aria-label={`Открыть видео ${name}`}>
+          <Maximize2 />
         </button>
       </ProjectDialog>
+      <span className="duration">{film.duration}</span>
+    </div>
+  )
+}
+
+function ProjectCard({ project }) {
+  const { id, name, description, category, tags, url, status, film } = project
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const featured = film || id === 'kitti' || id === 'podkhod'
+  const action = film ? 'Смотреть видео' : id === 'kitti' ? 'Сравнить модели' : 'Подробнее'
+  let background
+  if (film) {
+    background = (
+      <FilmPreview project={project} dialogOpen={dialogOpen} onOpenChange={setDialogOpen} />
     )
   } else if (id === 'kitti') {
     background = (
@@ -194,8 +253,8 @@ function ProjectCard({ project }) {
       {status && <p className="project-status">{status}</p>}
       <div className="tags">{tags.map(tag => <Badge key={tag}>{tag}</Badge>)}</div>
       <div className="project-actions">
-        <ProjectDialog project={project}>
-          <Button variant="ghost" aria-label={`${action} — ${name}`}>{action}{id === 'phaos' ? <Play /> : <ArrowRight />}</Button>
+        <ProjectDialog project={project} onOpenChange={film ? setDialogOpen : undefined}>
+          <Button variant="ghost" aria-label={`${action} — ${name}`}>{action}{film ? <Play /> : <ArrowRight />}</Button>
         </ProjectDialog>
         <Button asChild variant="ghost" className="icon-button">
           <ExternalLink href={url} aria-label={`${project.link} — ${name}`}>
@@ -232,7 +291,7 @@ function Projects() {
 
 function Skills() {
   return (
-    <section id="skills" className="wrap section" aria-labelledby="skills-heading">
+    <section id="skills" className="section" aria-labelledby="skills-heading">
       <h2 id="skills-heading">Навыки</h2>
       <div className="skills-list">
         {skills.map(({ title, items }, index) => {
@@ -251,11 +310,38 @@ function Skills() {
   )
 }
 
-function Background() {
+function About() {
   return (
-    <div className="wrap background-layout">
-      <section id="research" className="section research" aria-labelledby="research-heading">
-        <h2 id="research-heading">Публикации и доклады</h2>
+    <section id="about" className="section" aria-labelledby="about-heading">
+      <h2 id="about-heading">Обо мне</h2>
+      <div className="education-card">
+        <h3 className="about-name">Сесицкий Иван Дмитриевич</h3>
+        <p className="about-person"><MapPin /> Наро-Фоминск <span>· 19 лет</span></p>
+        <p className="card-category"><GraduationCap /> Образование · Бакалавриат, 2024–2028</p>
+        <h3>МТУСИ</h3>
+        <p>Московский технический университет связи и информатики</p>
+        <p>09.03.01 «Информатика и вычислительная техника»</p>
+        <p className="gpa"><strong>4,8 <small>/ 5</small></strong> средний балл</p>
+      </div>
+      <div className="profile-meta">
+        <div className="languages">
+          <h3>Языки</h3>
+          <p>Русский · родной<br />Английский · B1</p>
+        </div>
+        <div className="hackathons">
+          <h3>Хакатоны</h3>
+          <p>Хакатон Островка, трек «О!дин запрос» · участник · 23–30 октября 2026</p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Research() {
+  return (
+    <section id="research" className="wrap section research" aria-labelledby="research-heading">
+      <h2 id="research-heading">Публикации и доклады</h2>
+      <div className="research-layout">
         <article className="paper-card">
           <p className="card-category"><BookOpen /> Статья · REDS, № 2, 2026</p>
           <h3>{article.title}</h3>
@@ -267,32 +353,13 @@ function Background() {
           </div>
         </article>
         <div className="talks">
-          <h3>Доклады</h3>
+          <h3>Доклад</h3>
           <ul>
-            <li>«Технологии информационного общества» — функционально-реляционное проектирование системы продажи авиабилетов.</li>
             <li>«Применение сложных SQL-запросов при проектировании автоматизированной системы продаж авиабилетов» — конференция «Информационные технологии и автоматизация процессов в системах связи».</li>
           </ul>
         </div>
-      </section>
-      <section className="section education" aria-labelledby="education-heading">
-        <h2 id="education-heading">Образование</h2>
-        <div className="education-card">
-          <p className="card-category"><GraduationCap /> 2024–2028 · Бакалавриат</p>
-          <h3>МТУСИ</h3>
-          <p>Московский технический университет связи и информатики</p>
-          <p>09.03.01 «Информатика и вычислительная техника»</p>
-          <p className="gpa"><strong>4,8 <small>/ 5</small></strong> средний балл</p>
-        </div>
-        <div className="languages">
-          <h3>Языки</h3>
-          <p>Русский · родной<br />Английский · B1</p>
-        </div>
-        <div className="hackathons">
-          <h3>Хакатоны</h3>
-          <p>Хакатон Островка, трек «О!дин запрос» · участник · 23–30 октября 2026</p>
-        </div>
-      </section>
-    </div>
+      </div>
+    </section>
   )
 }
 
@@ -317,14 +384,14 @@ function Contact() {
   return (
     <section id="contact" className="wrap section" aria-labelledby="contact-heading">
       <div className="contact-card">
-        <div>
-          <h2 id="contact-heading">Контакты</h2>
-          <p className="location"><MapPin /> Наро-Фоминск</p>
-        </div>
+        <h2 id="contact-heading">Контакты</h2>
         <div className="contact-actions">
           <Button asChild className="email-button"><a href={`mailto:${email}`}><Mail />{email}</a></Button>
           <Button variant="outline" className="icon-button" onClick={copyEmail} aria-label="Скопировать почту">
             {copyStatus === 'Почта скопирована' ? <Check /> : <Copy />}
+          </Button>
+          <Button asChild variant="outline">
+            <a href={`tel:${phone.number}`}><Phone /> {phone.label}</a>
           </Button>
           <Button asChild variant="outline">
             <ExternalLink href={github} aria-label="GitHub Ивана Сесицкого"><Github /> GitHub</ExternalLink>
@@ -347,9 +414,12 @@ function App() {
       <Header />
       <main id="main">
         <Hero />
+        <div className="wrap profile-layout">
+          <About />
+          <Skills />
+        </div>
         <Projects />
-        <Skills />
-        <Background />
+        <Research />
         <Contact />
       </main>
       <footer className="wrap footer">
