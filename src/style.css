@@ -248,6 +248,13 @@ h2 { font-size: clamp(2.1rem, 3.2vw, 3.05rem); line-height: 1.05; letter-spacing
 .event-meta > span:last-child { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: .73rem; }
 .event-meta svg { width: 13px; height: 13px; color: var(--accent); }
 
+@media screen and (min-width: 691px) {
+  .profile-layout > .section { display: flex; flex-direction: column; }
+  .profile-meta, .skills-list { flex-grow: 1; }
+  .skills-list { display: grid; }
+  .skill-row { align-content: center; }
+}
+
 .research-layout { display: grid; grid-template-columns: 1.16fr 1fr; gap: 16px; margin-top: 23px; }
 .paper-card, .about-card { padding: 22px; }
 .about-card { margin-top: 23px; }
