@@ -3,7 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f6f5f4" />
+    <meta name="theme-color" content="#f7f4eb" />
+    <script>
+      let theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      try {
+        const saved = localStorage.getItem('resume-theme')
+        if (saved === 'light' || saved === 'dark') theme = saved
+      } catch {}
+      document.documentElement.dataset.theme = theme
+    </script>
     <meta name="description" content="Резюме Ивана Сесицкого. Python, машинное обучение, веб-разработка, проекты и научные публикации." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Иван Сесицкий — разработчик Python и ML" />

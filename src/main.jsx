@@ -11,7 +11,7 @@ import {
   Badge, BentoCard, BentoGrid, Button, Dialog, DialogContent, DialogDescription,
   DialogTitle, DialogTrigger, Tabs, TabsContent, TabsList, TabsTrigger,
 } from './components/ui'
-import { article, email, filters, github, phone, projects, results, skills, telegram } from './profile'
+import { article, email, filters, github, phone, projects, projectsBySkill, results, skills, telegram } from './profile'
 import { useInView } from './use-in-view'
 import './style.css'
 
@@ -24,12 +24,12 @@ const formatScore = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 3, m
 const asset = (name) => `${import.meta.env.BASE_URL}media/${name}`
 const resumePdf = `${import.meta.env.BASE_URL}ivan-sesitsky-resume.pdf`
 const workflowSteps = [
-  ['data', 'Данные', Database],
-  ['prepare', 'Подготовка', SlidersHorizontal],
-  ['model', 'Модель', Braces],
-  ['evaluate', 'Оценка', Activity],
-  ['api', 'API', Plug],
-  ['app', 'Приложение', Layers3],
+  { area: 'data', label: 'Данные', icon: Database, project: 'Ладога 7.2', example: 'Приложение считывает показатели ЭБУ автомобиля по Bluetooth.' },
+  { area: 'prepare', label: 'Подготовка', icon: SlidersHorizontal, project: 'KITTI', example: 'Разделил дорожные кадры на выборки для обучения, проверки и теста.' },
+  { area: 'model', label: 'Модель', icon: Braces, project: 'Mestia', example: 'Whisper превращает речь из видео в текст прямо на компьютере.' },
+  { area: 'evaluate', label: 'Оценка', icon: Activity, project: 'KITTI', example: 'Сравнил шесть детекторов. У YOLOv8m лучший mAP@0.50 — 0,889.' },
+  { area: 'api', label: 'API', icon: Plug, project: 'Подход', example: 'Через FastAPI дневник сохраняет тренировки в PostgreSQL.' },
+  { area: 'app', label: 'Приложение', icon: Layers3, project: 'MindeSync', example: 'Из записи лекции студент получает конспект и вопросы для повторения.' },
 ]
 
 function ExternalLink({ href, children, ...props }) {
@@ -37,21 +37,66 @@ function ExternalLink({ href, children, ...props }) {
 }
 
 function Header() {
-  const [theme, setTheme] = useState(() => {
-    try {
-      return localStorage.getItem('resume-theme') === 'dark' ? 'dark' : 'light'
-    } catch {
-      return 'light'
-    }
-  })
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme)
+  const [activeSection, setActiveSection] = useState(null)
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme
+    const sections = navigation.map(([id]) => document.getElementById(id))
+    const root = document.documentElement
+    let frame = 0
+
+    function updateSection() {
+      frame = 0
+      const anchorLine = parseFloat(getComputedStyle(root).scrollPaddingTop) + 4
+      const target = window.location.hash.slice(1)
+      let current = null
+      let previousTop = -Infinity
+      for (const section of sections) {
+        const top = section.getBoundingClientRect().top
+        if (top > anchorLine) continue
+        // Side-by-side sections share a top edge. Keep the one the visitor opened.
+        if (top > previousTop + 1 || section.id === target) {
+          current = section.id
+          previousTop = top
+        }
+      }
+      if (window.scrollY + window.innerHeight >= root.scrollHeight - 2) {
+        const research = document.getElementById('research')
+        current = target === 'research' && research.getBoundingClientRect().top >= 0 ? 'research' : 'contact'
+      }
+      setActiveSection(current)
+    }
+
+    function scheduleUpdate() {
+      if (!frame) frame = requestAnimationFrame(updateSection)
+    }
+    const observer = new ResizeObserver(scheduleUpdate)
+    observer.observe(document.getElementById('main'))
+    updateSection()
+    window.addEventListener('scroll', scheduleUpdate, { passive: true })
+    window.addEventListener('hashchange', scheduleUpdate)
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      window.removeEventListener('scroll', scheduleUpdate)
+      window.removeEventListener('hashchange', scheduleUpdate)
+    }
+  }, [])
+
+  function toggleTheme() {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    document.documentElement.dataset.theme = next
+    setTheme(next)
     try {
-      localStorage.setItem('resume-theme', theme)
+      localStorage.setItem('resume-theme', next)
     } catch {
       // A blocked storage provider still allows switching for this visit.
     }
+  }
+
+  useEffect(() => {
+    document.querySelector('meta[name="theme-color"]').content =
+      getComputedStyle(document.documentElement).getPropertyValue('--page').trim()
   }, [theme])
 
   const dark = theme === 'dark'
@@ -60,7 +105,9 @@ function Header() {
       <div className="wrap header-inner">
         <a className="brand" href="#top"><span className="monogram" aria-hidden="true">ИС</span> Иван Сесицкий</a>
         <nav aria-label="Основная навигация">
-          {navigation.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+          {navigation.map(([id, label]) => (
+            <a key={id} href={`#${id}`} aria-current={id === activeSection ? 'location' : undefined}>{label}</a>
+          ))}
         </nav>
         <div className="header-actions">
           <Button variant="ghost" className="icon-button" asChild>
@@ -68,7 +115,7 @@ function Header() {
           </Button>
           <Button
             variant="ghost" className="icon-button" aria-label="Тёмная тема" aria-pressed={dark}
-            onClick={() => setTheme(dark ? 'light' : 'dark')}
+            onClick={toggleTheme}
           >
             {dark ? <Sun /> : <Moon />}
           </Button>
@@ -80,25 +127,41 @@ function Header() {
 
 function Workflow() {
   const [ref, visible] = useInView()
+  const [selected, setSelected] = useState(null)
   return (
     <div className="workflow" ref={ref} data-visible={visible}>
       <div className="workflow-plot">
         <div className="grid-paper" aria-hidden="true" />
         <div aria-hidden="true">
-          {workflowSteps.map(([area], index) => (
+          {workflowSteps.map(({ area }, index) => (
             <div key={area} className={`workflow-track track-${area}`} style={{ '--step': index }} />
           ))}
         </div>
         <ol className="workflow-nodes" role="list" aria-label="Этапы работы с моделью">
-          {workflowSteps.map(([area, label, Icon], index) => (
-            <li key={area} className="workflow-node" style={{ gridArea: area, '--step': index }}>
-              <Icon aria-hidden="true" />
-              <span>{label}</span>
-            </li>
-          ))}
+          {workflowSteps.map((step, index) => {
+            const Icon = step.icon
+            return (
+              <li key={step.area} className="workflow-step" style={{ gridArea: step.area, '--step': index }}>
+                <button
+                  type="button" className="workflow-node"
+                  aria-label={step.label} aria-pressed={selected === step} aria-controls="workflow-caption"
+                  onClick={() => setSelected(current => current === step ? null : step)}
+                >
+                  <Icon aria-hidden="true" />
+                  <span>{step.label}</span>
+                </button>
+              </li>
+            )
+          })}
         </ol>
       </div>
-      <div className="workflow-caption"><Route aria-hidden="true" /><span>От данных к приложению</span></div>
+      <div className="workflow-caption" id="workflow-caption" role="status" aria-atomic="true">
+        <Route aria-hidden="true" />
+        <div className="workflow-caption-copy">
+          <strong>{selected ? selected.project : 'От данных к приложению'}</strong>
+          <span>{selected ? selected.example : 'Выберите этап, чтобы увидеть пример.'}</span>
+        </div>
+      </div>
     </div>
   )
 }
@@ -281,8 +344,9 @@ function GifPreview({ animation, name }) {
   )
 }
 
-function ProjectCard({ project }) {
+function ProjectCard({ project, selectedSkill }) {
   const { id, name, description, category, tags, url, status, film, animation } = project
+  const visibleTags = selectedSkill && !tags.includes(selectedSkill) ? [...tags, selectedSkill] : tags
   const [dialogOpen, setDialogOpen] = useState(false)
   const featured = film || animation || id === 'kitti' || id === 'podkhod'
   const action = film ? 'Смотреть видео' : id === 'kitti' ? 'Сравнить модели' : 'Подробнее'
@@ -311,7 +375,9 @@ function ProjectCard({ project }) {
     <BentoCard name={name} description={description} background={background} icon={icons[id]}
       category={category} className={`project-${id} ${featured ? 'featured' : 'compact'}`}>
       {status && <p className="project-status">{status}</p>}
-      <div className="tags">{tags.map(tag => <Badge key={tag}>{tag}</Badge>)}</div>
+      <div className="tags">
+        {visibleTags.map(tag => <Badge key={tag} className={tag === selectedSkill ? 'matching-tag' : ''}>{tag}</Badge>)}
+      </div>
       <div className="project-actions">
         <ProjectDialog project={project} onOpenChange={film ? setDialogOpen : undefined}>
           <Button variant="ghost" aria-label={`${action} — ${name}`}>{action}{film ? <Play /> : <ArrowRight />}</Button>
@@ -326,15 +392,44 @@ function ProjectCard({ project }) {
   )
 }
 
-function Projects() {
+function skillUrl(skill) {
+  const url = new URL(window.location.href)
+  if (skill) url.searchParams.set('skill', skill)
+  else url.searchParams.delete('skill')
+  url.hash = 'projects'
+  return url.pathname + url.search + url.hash
+}
+
+function readSkill() {
+  const skill = new URLSearchParams(window.location.search).get('skill')
+  return projectsBySkill.has(skill) ? skill : null
+}
+
+const projectPlurals = new Intl.PluralRules('ru')
+const projectNouns = { one: 'проект', few: 'проекта', many: 'проектов' }
+
+function Projects({ selectedSkill, onSelectSkill }) {
+  const [category, setCategory] = useState('all')
+  const matches = projectsBySkill.get(selectedSkill)
   return (
     <section id="projects" className="wrap section projects" aria-labelledby="projects-heading">
-      <Tabs defaultValue="all" className="projects-tabs">
+      <Tabs value={selectedSkill ? 'skill' : category} onValueChange={setCategory} className="projects-tabs">
         <div className="section-header">
-          <h2 id="projects-heading">Проекты</h2>
-          <TabsList aria-label="Фильтр проектов">
-            {filters.map(([id, label]) => <TabsTrigger key={id} value={id}>{label}</TabsTrigger>)}
-          </TabsList>
+          <h2 id="projects-heading" tabIndex={-1}>Проекты</h2>
+          {matches ? (
+            <div className="skill-filter">
+              <span className="skill-filter-status" role="status">
+                {selectedSkill} · {matches.length} {projectNouns[projectPlurals.select(matches.length)]}
+              </span>
+              <a className="skill-filter-reset" href={skillUrl(null)} onClick={event => {
+                if (onSelectSkill(event, null)) setCategory('all')
+              }}>Все проекты <ArrowRight aria-hidden="true" /></a>
+            </div>
+          ) : (
+            <TabsList aria-label="Фильтр проектов">
+              {filters.map(([id, label]) => <TabsTrigger key={id} value={id}>{label}</TabsTrigger>)}
+            </TabsList>
+          )}
         </div>
         {filters.map(([id]) => (
           <TabsContent key={id} value={id} forceMount className="projects-panel" data-filter={id}>
@@ -344,12 +439,17 @@ function Projects() {
             </BentoGrid>
           </TabsContent>
         ))}
+        {matches && (
+          <div className="projects-panel" data-filter="skill" data-state="active" role="region" aria-label={`Проекты по навыку «${selectedSkill}»`}>
+            <BentoGrid>{matches.map(project => <ProjectCard key={project.id} project={project} selectedSkill={selectedSkill} />)}</BentoGrid>
+          </div>
+        )}
       </Tabs>
     </section>
   )
 }
 
-function Skills() {
+function Skills({ onSelectSkill }) {
   return (
     <section id="skills" className="section" aria-labelledby="skills-heading">
       <h2 id="skills-heading">Навыки</h2>
@@ -360,7 +460,16 @@ function Skills() {
             <div className="skill-row" key={title}>
               <h3><span className="section-icon"><Icon /></span>{title}</h3>
               <ul className="tags">
-                {items.map(item => <li key={item}><Badge>{item}</Badge></li>)}
+                {items.map(item => (
+                  <li key={item}>
+                    {projectsBySkill.has(item) ? (
+                      <a className="badge skill-link" href={skillUrl(item)} aria-label={`Показать проекты по навыку «${item}»`}
+                        onClick={event => onSelectSkill(event, item)}>
+                        {item}<ArrowRight aria-hidden="true" />
+                      </a>
+                    ) : <Badge>{item}</Badge>}
+                  </li>
+                ))}
               </ul>
             </div>
           )
@@ -476,6 +585,33 @@ function Contact() {
 }
 
 function App() {
+  const [selectedSkill, setSelectedSkill] = useState(readSkill)
+  const sourceLink = useRef(null)
+
+  useEffect(() => {
+    function restoreSkill() {
+      const skill = readSkill()
+      setSelectedSkill(skill)
+      if (!skill && (!location.hash || location.hash === '#skills')) {
+        sourceLink.current?.focus({ preventScroll: true })
+      }
+    }
+    window.addEventListener('popstate', restoreSkill)
+    return () => window.removeEventListener('popstate', restoreSkill)
+  }, [])
+
+  function selectSkill(event, skill) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false
+    event.preventDefault()
+    if (skill) sourceLink.current = event.currentTarget
+    const href = event.currentTarget.href
+    if (href !== window.location.href) window.history.pushState(null, '', href)
+    setSelectedSkill(skill)
+    document.getElementById('projects-heading').focus({ preventScroll: true })
+    document.getElementById('projects').scrollIntoView()
+    return true
+  }
+
   return (
     <>
       <a className="skip-link" href="#main">К содержанию</a>
@@ -485,9 +621,9 @@ function App() {
         <Hero />
         <div className="wrap profile-layout">
           <About />
-          <Skills />
+          <Skills onSelectSkill={selectSkill} />
         </div>
-        <Projects />
+        <Projects selectedSkill={selectedSkill} onSelectSkill={selectSkill} />
         <Research />
         <Contact />
       </main>
